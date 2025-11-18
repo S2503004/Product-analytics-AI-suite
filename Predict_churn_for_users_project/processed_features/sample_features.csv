@@ -1,0 +1,4 @@
+user_id,sessions_count,avg_session_length,total_purchase,feature_flag_used,last_seen,days_since_last_seen
+u1,3,150,29.99,0,2024-10-01,48
+u2,2,100,0.00,1,2024-10-02,47
+u3,1,15,0.00,0,2024-10-03,46

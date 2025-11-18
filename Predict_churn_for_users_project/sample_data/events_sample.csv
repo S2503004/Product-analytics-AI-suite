@@ -1,0 +1,8 @@
+user_id,event_type,event_time,feature_flag,platform,session_length,purchase_value
+u1,login,2024-10-01T09:00:00Z,false,web,120,0
+u1,view,2024-10-01T09:02:00Z,false,web,30,0
+u1,purchase,2024-10-01T09:05:00Z,false,web,300,29.99
+u2,login,2024-10-02T10:00:00Z,true,ios,60,0
+u2,view,2024-10-02T10:01:00Z,true,ios,40,0
+u3,login,2024-10-03T08:00:00Z,false,android,15,0
+u3,churn_signal,2024-11-01T00:00:00Z,false,android,0,0

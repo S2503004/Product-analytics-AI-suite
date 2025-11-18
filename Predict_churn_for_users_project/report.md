@@ -1,0 +1,89 @@
+# Product Analytics Report (PM-facing)
+
+## Introduction
+This document describes the Product Analytics Suite — an end-to-end, AI-enabled analytics product for Product Managers. It includes the data pipeline, feature engineering, churn prediction model, and an interactive dashboard for decision-making. This report contains objectives, step-by-step construction instructions, architecture diagram, procedure, results, and conclusions.
+
+## Objective
+Build a deployable analytics product that enables PMs to:
+- Identify at-risk users via an ML model (churn prediction).
+- Analyze experiment results and guide feature rollouts.
+- Export target cohorts for retention and growth campaigns.
+
+## Step-by-step build instructions (from scratch)
+These steps assume a Unix-like development environment (Linux/macOS) with Python 3.9+ installed.
+
+1. **Project scaffold (0.5 - 1 hour)**
+   - Create project directory: `mkdir product_analytics_pm_project && cd product_analytics_pm_project`
+   - Initialize git: `git init`
+   - Create top-level files: `README.md`, `requirements.txt`, `Dockerfile`, `.github/workflows/ci.yml`, `LICENSE`
+   - Create folders: `data_pipeline/`, `model/`, `processed_features/`, `sample_data/`
+
+2. **Environment and dependencies (5 - 15 minutes)**
+   - Create virtualenv: `python -m venv venv && source venv/bin/activate`
+   - Add dependencies to `requirements.txt` (pandas, scikit-learn, streamlit, joblib, flask or fastapi, pytest)
+   - Install: `pip install -r requirements.txt`
+
+3. **Ingest & sample events (15 - 30 minutes)**
+   - Place sample event logs as CSV in `sample_data/events_sample.csv`
+   - Design event schema: `user_id,event_type,event_time,feature_flag,platform,session_length,purchase_value`
+   - Verify by loading into pandas and inspecting head()
+
+4. **Feature engineering pipeline (1 - 2 hours)**
+   - Implement `data_pipeline/data_processing.py` to load event logs and aggregate user-level features (sessions_count, avg_session_length, total_purchase, last_seen, days_since_last_seen, feature_flag_used)
+   - Add CLI entry point for batch processing for reproducibility.
+   - Output processed CSV to `processed_features/`
+
+5. **Define target label & training dataset (30 - 60 minutes)**
+   - Define churn label (e.g., `days_since_last_seen > 30` or an explicit churn event)
+   - Create `model/train.py` to load processed features, prepare X/y, split train/test, and train baseline model
+
+6. **Model training and evaluation (30 - 45 minutes)**
+   - Train a baseline classifier (RandomForest) and log metrics (precision, recall, F1)
+   - Persist model artifact with `joblib.dump` to `model/churn_model.joblib`
+   - Validate using cross-validation or a hold-out set
+
+7. **Prediction utility (15 - 30 minutes)**
+   - Implement `model/predict.py` to load model and produce churn probabilities for a feature CSV
+   - Add an export option to save predictions to CSV for downstream workflows
+
+8. **Dashboard for PMs (1 - 3 hours)**
+   - Use Streamlit for rapid prototyping: create `app.py` that loads processed features and model, shows KPIs, and lists top-risk users
+   - Provide controls for sample vs. production data paths and model selection
+   - Add buttons to export cohort lists (CSV) for CRM/campaign tools
+
+9. **Containerization & CI (30 - 60 minutes)**
+   - Add a `Dockerfile` for the Streamlit app and a basic GitHub Actions workflow that installs dependencies and runs tests
+   - Ensure `EXPOSE 8501` and start command `streamlit run app.py`
+
+10. **Documentation & resume materials (30 - 60 minutes)**
+    - Write `README.md`, `architecture.md`, `report.md`, and `resume_project.md`
+    - Provide suggested commit history in `commit_history.txt`
+
+11. **Optional: Production-hardening (multiple hours to days)**
+    - Replace Streamlit with React + API backend (FastAPI)
+    - Add experiment tracking (MLflow), model registry, monitoring, automated retraining, and feature store integration
+
+## Procedure (how the pieces work together)
+1. Events are collected into a raw store (S3 or event bus).
+2. Batch job reads raw events, aggregates features per user, writes to a feature store or processed CSV.
+3. Training job consumes features, labels users, trains model, and pushes model artifact to registry.
+4. Prediction service consumes model artifact and serves batch or online predictions.
+5. Dashboard reads processed features and predictions to present KPIs, cohorts, and action lists to PMs.
+
+## Architecture diagram (textual)
+[Event Source] -> [Raw events S3] -> [Batch processing (Airflow/Cron)] -> [Feature store / processed CSV] -> [Model training] -> [Model registry]
+                                                             \-> [Prediction service / Batch job] -> [Dashboard (Streamlit) / Export to CRM]
+
+## Results (example outputs included in repo)
+- Processed feature CSV: `processed_features/sample_features.csv`
+- Example predictions: generated by `model/predict.py` and written to `processed_features/predictions.csv` when invoked
+- Baseline model: `model/churn_model.joblib`
+- Dashboard: interactive Streamlit app at `app.py` (run locally or in Docker)
+
+## Conclusions & next steps
+- The starter product demonstrates practical PM-facing value: flagging at-risk users and powering retention experiments.
+- To move to production, replace heuristic labels with ground-truth, add monitoring, scale serving, and implement experiment pipelines.
+- Prioritize integrations: CRM export, A/B testing platform, and model performance drift detection.
+
+---
+All scripts are in the repository root. Use the provided `commit_history.txt` to produce a clean Git history before publishing to GitHub.
